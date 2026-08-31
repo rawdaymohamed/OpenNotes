@@ -1,6 +1,7 @@
 import express from "express";
 import type { Request, Response } from "express";
 import dotenv from "dotenv";
+import notesRoutes from "./routes/notes.routes.js";
 
 dotenv.config();
 
@@ -15,7 +16,7 @@ app.get("/", (req: Request, res: Response) => {
     message: "Server is running 🚀",
   });
 });
-
+app.use("/api/notes", notesRoutes);
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Server running on PORT: ${PORT}`);
 });
