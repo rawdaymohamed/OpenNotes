@@ -54,12 +54,13 @@ export const createNote = async (req: Request, res: Response) => {
 export const updateNote = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const { title, content } = req.body;
     const noteToUpdate = await Note.findById(id);
     if (!noteToUpdate)
       return res.status(404).json({ message: "Note not found" });
     const updatedNote: NoteType | null = await Note.findByIdAndUpdate(
       id,
-      req.body,
+      { title, content },
       { returnDocument: "after" },
     );
     return res.status(201).json({
