@@ -3,6 +3,8 @@ import type { Request, Response } from "express";
 import dotenv from "dotenv";
 import notesRoutes from "./routes/notes.routes.js";
 import { connectToMongoDB } from "./config/connectToMongoDB.js";
+import { createApiRateLimiter } from "./middleware/rateLimiter.middleware.js";
+import { connectRedis } from "./config/redis.js";
 
 dotenv.config();
 
@@ -23,35 +25,29 @@ app.get("/", (req: Request, res: Response) => {
     message: "Server is running 🚀",
   });
 });
-app.use("/api/notes", notesRoutes);
-
-app.use((req: Request, res: Response) => {
-  res.status(404).json({
-    message: "Route not found",
-  });
-});
 
 const startServer = async () => {
   try {
+    // 1️⃣ Database
     await connectToMongoDB();
 
-    const server = app.listen(PORT, HOST, () => {
-      console.log(`Server running at http://${HOST}:${PORT}`);
-    });
+    // 2️⃣ Redis
+    await connectRedis();
 
-    server.on("error", (error: NodeJS.ErrnoException) => {
-      if (error.code === "EADDRINUSE") {
-        console.error(
-          `Port ${PORT} is already in use. Try another PORT in .env.`,
-        );
-      } else {
-        console.error("Server error:", error.message);
-      }
+    // 3️⃣ Redis-dependent middleware
+    const apiRateLimiter = createApiRateLimiter();
 
-      process.exit(1);
+    app.use("/api", apiRateLimiter);
+
+    // 4️⃣ Routes
+    app.use("/api/notes", notesRoutes);
+
+    // 5️⃣ Start accepting requests
+    app.listen(PORT, () => {
+      console.log(`Server running at http://127.0.0.1:${PORT}`);
     });
   } catch (error) {
-    console.error("Failed to start server.");
+    console.error("Failed to start server:", error);
     process.exit(1);
   }
 };
