@@ -1,17 +1,18 @@
 import mongoose, { Schema } from "mongoose";
-export interface Note {
+export interface NoteType {
+  _id: mongoose.ObjectId;
   title: string;
   content: string;
   createdAt: Date;
   updatedAt: Date;
 }
-const noteSchema = new Schema<Note>(
+const noteSchema = new Schema<NoteType>(
   {
     title: {
       type: String,
       required: true,
-      min: 1,
-      max: 40,
+      minlength: 1,
+      maxlength: 40,
     },
     content: {
       type: String,

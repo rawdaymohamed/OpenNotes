@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import Note from "../models/Note.model.js";
+import Note, { NoteType } from "../models/Note.model.js";
 import mongoose from "mongoose";
 export const getNotes = async (req: Request, res: Response) => {
   try {
@@ -31,9 +31,10 @@ export const getNote = async (req: Request, res: Response) => {
 
 export const createNote = async (req: Request, res: Response) => {
   try {
+    const { title, content } = req.body;
     const newNote = new Note({
-      title: "Hello",
-      content: "Hey",
+      title,
+      content,
     });
 
     const savedNote = await newNote.save();
@@ -51,8 +52,42 @@ export const createNote = async (req: Request, res: Response) => {
   }
 };
 export const updateNote = async (req: Request, res: Response) => {
-  return res.status(200).json({ message: "Note updatedd successfully" });
+  try {
+    const { id } = req.params;
+    const noteToUpdate = await Note.findById(id);
+    if (!noteToUpdate)
+      return res.status(404).json({ message: "Note not found" });
+    const updatedNote: NoteType | null = await Note.findByIdAndUpdate(
+      id,
+      req.body,
+      { returnDocument: "after" },
+    );
+    return res.status(201).json({
+      message: "Note updated successfully",
+      note: updatedNote,
+    });
+  } catch (error: unknown) {
+    console.error("Error creating note:", error);
+
+    return res.status(500).json({
+      message: "Failed to update note",
+    });
+  }
 };
 export const deleteNote = async (req: Request, res: Response) => {
-  return res.status(200).json({ message: "Note deleted successfully" });
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id))
+      return res.status(400).json({ message: "Invalid note id" });
+    const noteToDelete = await Note.findById(id);
+    if (!noteToDelete)
+      return res.status(404).json({ message: "Note not found" });
+    const deletedNote: NoteType | null = await Note.findByIdAndDelete(id);
+    return res
+      .status(200)
+      .json({ message: `Note with id ${deletedNote?._id} deleted` });
+  } catch (error) {
+    console.error("deleteNote controller error", error);
+    return res.status(500).json({ message: "Failed to delete note" });
+  }
 };
