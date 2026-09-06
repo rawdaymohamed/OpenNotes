@@ -3,7 +3,7 @@ import Note, { NoteType } from "../models/Note.model.js";
 import mongoose from "mongoose";
 export const getNotes = async (req: Request, res: Response) => {
   try {
-    const notes = await Note.find();
+    const notes = await Note.find().sort({ createdAt: -1 });
     return res
       .status(200)
       .json({ message: "Notes retrieved successfully", notes });
