@@ -8,7 +8,7 @@ export const getNotes = async (req: Request, res: Response) => {
       .status(200)
       .json({ message: "Notes retrieved successfully", notes });
   } catch (error) {
-    console.log(error);
+    console.error("error in getNotes controller", error);
     return res.status(500).json({ message: "Internal server error" });
   }
 };
@@ -24,7 +24,7 @@ export const getNote = async (req: Request, res: Response) => {
       .status(200)
       .json({ message: "Note retrieved successfully", note });
   } catch (error) {
-    console.log(error);
+    console.error("error in getNote controller", error);
     return res.status(500).json({ message: "Internal server error" });
   }
 };
@@ -67,7 +67,7 @@ export const updateNote = async (req: Request, res: Response) => {
       note: updatedNote,
     });
   } catch (error: unknown) {
-    console.error("Error creating note:", error);
+    console.error("Error updating note:", error);
 
     return res.status(500).json({
       message: "Failed to update note",
