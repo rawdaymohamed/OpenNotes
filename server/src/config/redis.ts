@@ -9,6 +9,9 @@ redisClient.on("error", (error) => {
 });
 
 export const connectRedis = async () => {
-  await redisClient.connect();
+  if (!redisClient.isOpen) {
+    await redisClient.connect();
+  }
+
   console.log("Redis connected 🚀");
 };
