@@ -1,10 +1,32 @@
 import type { Request, Response } from "express";
 import Note from "../models/Note.model.js";
+import mongoose from "mongoose";
 export const getNotes = async (req: Request, res: Response) => {
-  return res.status(200).json({ message: "You got 20 notes" });
+  try {
+    const notes = await Note.find();
+    return res
+      .status(200)
+      .json({ message: "Notes retrieved successfully", notes });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
 };
 export const getNote = async (req: Request, res: Response) => {
-  return res.status(200).json({ message: "You got 1 note" });
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id))
+      return res.status(400).json({ message: "Invalid note id" });
+    const note = await Note.findById(id);
+    if (!note)
+      return res.status(404).json({ message: "Note with this id not found" });
+    return res
+      .status(200)
+      .json({ message: "Note retrieved successfully", note });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
 };
 
 export const createNote = async (req: Request, res: Response) => {
